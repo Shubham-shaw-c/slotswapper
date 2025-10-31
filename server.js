@@ -105,6 +105,14 @@ app.post("/api/login", async (req, res) => {
 });
 
 // ======================= EVENTS ==========================
+
+// Get user's own events
+app.get("/api/events/mine", auth, async (req, res) => {
+  const events = await Event.find({ userId: req.userId }).sort({ startTime: 1 });
+  res.json(events);
+});
+
+// Create new event
 app.post("/api/events", auth, async (req, res) => {
   try {
     const { title, startTime, endTime } = req.body;
@@ -120,22 +128,18 @@ app.post("/api/events", auth, async (req, res) => {
   }
 });
 
-app.get("/api/events/mine", auth, async (req, res) => {
-  const events = await Event.find({ userId: req.userId }).sort({ startTime: 1 });
-  res.json(events);
-});
-
+// Update an event (status or title)
 app.patch("/api/events/:id", auth, async (req, res) => {
   const event = await Event.findOneAndUpdate(
     { _id: req.params.id, userId: req.userId },
-    { status: req.body.status },
+    { $set: req.body },
     { new: true }
   );
   if (!event) return res.status(404).json({ message: "Event not found" });
   res.json(event);
 });
 
-// ======================= SWAPPABLE EVENTS ==========================
+// Get all swappable slots (from other users)
 app.get("/api/events/swappable", auth, async (req, res) => {
   const events = await Event.find({
     status: "SWAPPABLE",
@@ -144,15 +148,18 @@ app.get("/api/events/swappable", auth, async (req, res) => {
   res.json(events);
 });
 
-// ======================= SWAP REQUEST ==========================
+// ======================= SWAPS ==========================
+
+// Request a swap
 app.post("/api/swaps/request", auth, async (req, res) => {
   try {
     const { mySlotId, theirSlotId } = req.body;
 
     const mySlot = await Event.findOne({ _id: mySlotId, userId: req.userId });
-    const theirSlot = await Event.findOne({ _id: theirSlotId });
+    const theirSlot = await Event.findById(theirSlotId);
 
-    if (!mySlot || !theirSlot) return res.status(400).json({ message: "Invalid slots" });
+    if (!mySlot || !theirSlot)
+      return res.status(400).json({ message: "Invalid slots" });
     if (mySlot.status !== "SWAPPABLE" || theirSlot.status !== "SWAPPABLE")
       return res.status(400).json({ message: "Slots not swappable" });
 
@@ -174,64 +181,58 @@ app.post("/api/swaps/request", auth, async (req, res) => {
   }
 });
 
-// ======================= SWAP RESPONSE ==========================
-app.post("/api/swaps/respond", auth, async (req, res) => {
-  try {
-    const { requestId, accept } = req.body;
-
-    const swap = await SwapRequest.findById(requestId)
-      .populate("mySlotId")
-      .populate("theirSlotId");
-
-    if (!swap) return res.status(404).json({ message: "Request not found" });
-    if (String(swap.toUserId) !== String(req.userId))
-      return res.status(403).json({ message: "Not authorized" });
-
-    if (accept) {
-      swap.status = "ACCEPTED";
-      await swap.save();
-
-      const mySlot = swap.mySlotId;
-      const theirSlot = swap.theirSlotId;
-      const tempUser = mySlot.userId;
-      mySlot.userId = theirSlot.userId;
-      theirSlot.userId = tempUser;
-
-      mySlot.status = theirSlot.status = "BUSY";
-      await mySlot.save();
-      await theirSlot.save();
-    } else {
-      swap.status = "REJECTED";
-      await swap.save();
-      await Event.updateMany(
-        { _id: { $in: [swap.mySlotId._id, swap.theirSlotId._id] } },
-        { status: "SWAPPABLE" }
-      );
-    }
-
-    res.json({ message: "Response processed" });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// ======================= NOTIFICATIONS ==========================
+// Notifications view (incoming/outgoing requests)
 app.get("/api/swaps/notifications", auth, async (req, res) => {
-  try {
-    const incoming = await SwapRequest.find({ toUserId: req.userId })
-      .populate("mySlotId")
-      .populate("theirSlotId")
-      .populate("fromUserId", "name");
-    const outgoing = await SwapRequest.find({ fromUserId: req.userId })
-      .populate("mySlotId")
-      .populate("theirSlotId")
-      .populate("toUserId", "name");
-    res.json({ incoming, outgoing });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
+  const incoming = await SwapRequest.find({ toUserId: req.userId })
+    .populate("mySlotId")
+    .populate("theirSlotId")
+    .populate("fromUserId", "name");
+
+  const outgoing = await SwapRequest.find({ fromUserId: req.userId })
+    .populate("mySlotId")
+    .populate("theirSlotId")
+    .populate("toUserId", "name");
+
+  res.json({ incoming, outgoing });
 });
 
+// Accept or reject a swap
+app.post("/api/swaps/respond", auth, async (req, res) => {
+  const { requestId, accept } = req.body;
+  const swap = await SwapRequest.findById(requestId)
+    .populate("mySlotId")
+    .populate("theirSlotId");
+
+  if (!swap) return res.status(404).json({ message: "Request not found" });
+  if (String(swap.toUserId) !== String(req.userId))
+    return res.status(403).json({ message: "Not authorized" });
+
+  if (accept) {
+    swap.status = "ACCEPTED";
+    await swap.save();
+
+    // Swap event ownerships
+    const mySlot = swap.mySlotId;
+    const theirSlot = swap.theirSlotId;
+    const tempUser = mySlot.userId;
+    mySlot.userId = theirSlot.userId;
+    theirSlot.userId = tempUser;
+
+    mySlot.status = theirSlot.status = "BUSY";
+    await mySlot.save();
+    await theirSlot.save();
+  } else {
+    swap.status = "REJECTED";
+    await swap.save();
+
+    await Event.updateMany(
+      { _id: { $in: [swap.mySlotId._id, swap.theirSlotId._id] } },
+      { status: "SWAPPABLE" }
+    );
+  }
+
+  res.json({ message: "Response processed" });
+});
 
 // ======================= SERVER ==========================
 const PORT = process.env.PORT || 3000;
