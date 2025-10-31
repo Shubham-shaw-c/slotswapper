@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SlotSwapper - Smart Event Swapping</title>
+  <style>
+    /* 🌈 Global Style */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top right, #36d1dc, #5b86e5);
+      position: relative;
+      color: white;
+    }
+
+    /* ✨ Floating Circles Background Animation */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.3;
+      background: white;
+      animation: float 10s infinite ease-in-out;
+    }
+
+    .circle:nth-child(1) { width: 120px; height: 120px; top: 20%; left: 10%; animation-delay: 0s; }
+    .circle:nth-child(2) { width: 80px; height: 80px; top: 60%; left: 70%; animation-delay: 1.5s; }
+    .circle:nth-child(3) { width: 150px; height: 150px; top: 75%; left: 20%; animation-delay: 3s; }
+    .circle:nth-child(4) { width: 100px; height: 100px; top: 35%; left: 80%; animation-delay: 4.5s; }
+    .circle:nth-child(5) { width: 60px; height: 60px; top: 10%; left: 50%; animation-delay: 6s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
+      50% { transform: translateY(-30px) scale(1.1); opacity: 0.6; }
+    }
+
+    /* 💎 Center Content */
+    .container {
+      text-align: center;
+      z-index: 2;
+      max-width: 600px;
+      padding: 20px;
+      animation: fadeIn 1s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      font-size: 3em;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #fff, #e3f2fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 15px;
+    }
+
+    h1 span {
+      color: #ffe082;
+      -webkit-text-fill-color: #ffe082;
+    }
+
+    p {
+      font-size: 1.2em;
+      line-height: 1.6;
+      color: #f1f1f1;
+      margin-bottom: 30px;
+    }
+
+    /* 🔘 Button */
+    .btn {
+      background: linear-gradient(135deg, #1bcedf, #5b247a);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      border-radius: 30px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* 💫 Tagline Glow Animation */
+    .glow {
+      animation: glowEffect 2s infinite alternate;
+    }
+
+    @keyframes glowEffect {
+      from { text-shadow: 0 0 10px #fff, 0 0 20px #1bcedf, 0 0 30px #5b86e5; }
+      to { text-shadow: 0 0 20px #fff, 0 0 40px #36d1dc, 0 0 60px #1bcedf; }
+    }
+
+    /* 📱 Responsive */
+    @media (max-width: 600px) {
+      h1 { font-size: 2.2em; }
+      p { font-size: 1em; }
+      .btn { padding: 12px 30px; font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🌌 Floating Background Circles -->
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+
+  <!-- 🌟 Main Content -->
+  <div class="container">
+    <h1>Welcome to <span>SlotSwapper</span></h1>
+    <p class="glow">Smart way to manage your schedules & swap time slots seamlessly.<br>
+    Collaborate, plan, and stay in sync effortlessly!</p>
+    <button class="btn" onclick="goToLogin()">🚀 Get Started</button>
+  </div>
+
+  <script>
+    function goToLogin() {
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

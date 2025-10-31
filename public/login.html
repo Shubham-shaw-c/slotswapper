@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | SlotSwapper</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #4b6cb7, #182848);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+    }
+
+    /* 💫 Background floating particles */
+    .bubbles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      animation: rise 10s infinite ease-in;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-1200px) scale(0.5); opacity: 0; }
+    }
+
+    /* 🧊 Login Card */
+    .container {
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 340px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      color: #fff;
+      transition: transform 0.3s ease;
+    }
+
+    .container:hover {
+      transform: scale(1.03);
+    }
+
+    /* 👀 Face with Eyes */
+    .face {
+      width: 120px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      margin: 0 auto 20px auto;
+      position: relative;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .eye {
+      width: 25px;
+      height: 25px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 45px;
+      transition: 0.2s;
+      overflow: hidden;
+    }
+
+    .eye::before {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #333;
+      border-radius: 50%;
+      top: 7px;
+      left: 7px;
+      transition: 0.2s;
+    }
+
+    .eye.left { left: 35px; }
+    .eye.right { right: 35px; }
+
+    /* 🧠 Form Styling */
+    h2 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      text-align: center;
+      font-size: 15px;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #fff;
+      color: #4b6cb7;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      background: #f5f5f5;
+    }
+
+    .link {
+      margin-top: 15px;
+      display: block;
+      color: #fff;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* ✅ Message */
+    #message {
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .success {
+      color: #00ff99;
+    }
+
+    .error {
+      color: #ff8080;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background animation -->
+  <div class="bubbles">
+    <div class="bubble" style="left:10%; width:40px; height:40px; animation-delay:0s;"></div>
+    <div class="bubble" style="left:30%; width:60px; height:60px; animation-delay:2s;"></div>
+    <div class="bubble" style="left:50%; width:30px; height:30px; animation-delay:4s;"></div>
+    <div class="bubble" style="left:70%; width:50px; height:50px; animation-delay:6s;"></div>
+    <div class="bubble" style="left:90%; width:80px; height:80px; animation-delay:1s;"></div>
+  </div>
+
+  <div class="container">
+    <div class="face">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+    </div>
+    <h2>Welcome Back</h2>
+    <input id="email" type="email" placeholder="Email" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button onclick="login()">Login</button>
+    <div id="message"></div>
+    <a href="signup.html" class="link">Don’t have an account? Sign up</a>
+  </div>
+
+  <script>
+    const eyes = document.querySelectorAll(".eye");
+    document.addEventListener("mousemove", (e) => {
+      eyes.forEach(eye => {
+        const rect = eye.getBoundingClientRect();
+        const eyeX = rect.left + rect.width / 2;
+        const eyeY = rect.top + rect.height / 2;
+        const angle = Math.atan2(e.pageX - eyeX, e.pageY - eyeY);
+        const x = Math.sin(angle) * 8;
+        const y = Math.cos(angle) * 8;
+        eye.querySelector("::before");
+        eye.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    });
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const msg = document.getElementById('message');
+      msg.textContent = '';
+      msg.className = '';
+
+      if (!email || !password) {
+        msg.textContent = 'Please fill in all fields.';
+        msg.classList.add('error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('token', data.token);
+          msg.textContent = '✅ Login successful!';
+          msg.classList.add('success');
+          setTimeout(() => {
+            window.location.href = 'dashboard.html';
+          }, 2000);
+        } else {
+          msg.textContent = data.message || 'Invalid credentials!';
+          msg.classList.add('error');
+        }
+      } catch (err) {
+        msg.textContent = 'Server error: ' + err.message;
+        msg.classList.add('error');
+      }
+    }
+  </script>
+</body>
+</html>

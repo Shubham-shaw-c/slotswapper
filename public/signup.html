@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlotSwapper - Sign Up</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at bottom, #1e3c72, #2a5298);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* 🌊 Animated bubbles */
+    .bubbles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: rise 10s infinite ease-in;
+    }
+
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-1200px) scale(0.5); opacity: 0; }
+    }
+
+    /* 🧊 Glassmorphic card */
+    .signup-container {
+      z-index: 2;
+      backdrop-filter: blur(15px);
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 320px;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+      color: #fff;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .signup-container:hover {
+      transform: scale(1.03);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 15px;
+      text-align: center;
+      outline: none;
+      transition: background 0.2s;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    input:focus {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #fff;
+      color: #5b86e5;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background 0.3s ease, transform 0.2s;
+    }
+
+    button:hover {
+      background: #f5f5f5;
+      transform: scale(1.05);
+    }
+
+    p {
+      margin-top: 15px;
+      color: #fff;
+    }
+
+    a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .success {
+      color: #bdfcc9;
+    }
+
+    .error {
+      color: #ffbaba;
+    }
+  </style>
+</head>
+<body>
+  <div class="bubbles">
+    <!-- 💧 Randomly placed bubbles -->
+    <div class="bubble" style="left: 10%; width: 40px; height: 40px; animation-delay: 0s;"></div>
+    <div class="bubble" style="left: 30%; width: 60px; height: 60px; animation-delay: 2s;"></div>
+    <div class="bubble" style="left: 50%; width: 30px; height: 30px; animation-delay: 4s;"></div>
+    <div class="bubble" style="left: 70%; width: 50px; height: 50px; animation-delay: 6s;"></div>
+    <div class="bubble" style="left: 90%; width: 80px; height: 80px; animation-delay: 1s;"></div>
+  </div>
+
+  <div class="signup-container">
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Login here</a></p>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const msg = document.getElementById("message");
+      msg.textContent = "";
+      msg.className = "message";
+
+      if (!name || !email || !password) {
+        msg.textContent = "Please fill all fields.";
+        msg.classList.add("error");
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.textContent = "🎉 Signup successful! Redirecting...";
+          msg.classList.add("success");
+          setTimeout(() => window.location.href = "login.html", 1500);
+        } else {
+          msg.textContent = data.message || "Signup failed. Try again.";
+          msg.classList.add("error");
+        }
+      } catch (err) {
+        msg.textContent = "Error: " + err.message;
+        msg.classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>

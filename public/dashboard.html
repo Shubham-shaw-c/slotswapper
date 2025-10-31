@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | SlotSwapper</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      background: radial-gradient(circle at bottom, #1e3c72, #2a5298);
+      color: white;
+    }
+
+    /* 🌸 Animated bubbles background */
+    .bubbles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+      top: 0;
+      left: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      animation: rise 10s infinite ease-in;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-1200px) scale(1.5); opacity: 0; }
+    }
+
+    /* 🎨 Header */
+    header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    header h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+    nav button {
+      background: #6fa8dc;
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 10px;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    nav button:hover {
+      background: #3d7fc4;
+    }
+
+    /* 📦 Dashboard container */
+    .container {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      padding: 30px;
+      margin: 80px auto 0;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      background: rgba(255,255,255,0.15);
+      margin: 10px 0;
+      padding: 12px 15px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    .btn-small {
+      background: #6fa8dc;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: white;
+      transition: 0.3s;
+    }
+    .btn-small:hover {
+      background: #3d7fc4;
+    }
+
+    /* 🆕 Add event form */
+    .add-form {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 0.3s;
+    }
+    .add-form input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      margin: 8px 0;
+    }
+    .add-form button {
+      width: 100%;
+      background: #6fa8dc;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      padding: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .add-form button:hover {
+      background: #3d7fc4;
+    }
+    #logout_button{
+      background-color: rgb(244, 61, 61);
+    }
+    #logout_button:hover{
+      background-color: red;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🫧 Background Bubbles -->
+  <div class="bubbles">
+    <div class="bubble" style="width:40px; height:40px; left:10%; animation-delay:0s;"></div>
+    <div class="bubble" style="width:60px; height:60px; left:25%; animation-delay:2s;"></div>
+    <div class="bubble" style="width:30px; height:30px; left:50%; animation-delay:4s;"></div>
+    <div class="bubble" style="width:80px; height:80px; left:70%; animation-delay:1s;"></div>
+    <div class="bubble" style="width:50px; height:50px; left:85%; animation-delay:3s;"></div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <h1>SlotSwapper Dashboard</h1>
+    <nav>
+      <button onclick="window.location='marketplace.html'">Marketplace</button>
+      <button onclick="window.location='notifications.html'">Notifications</button>
+      <button onclick="logout()" id="logout_button">Logout</button>
+    </nav>
+  </header>
+
+  <!-- Dashboard -->
+  <div class="container">
+    <h2>Your Events</h2>
+    <ul id="events"></ul>
+    <button class="btn-small" onclick="toggleAddForm()">➕ Add Event</button>
+
+    <div class="add-form" id="addForm">
+  <input type="text" id="title" placeholder="Event Title" />
+
+  <input type="text" id="startTime" placeholder="Start Date & Time"
+         onfocus="(this.type='datetime-local')" 
+         onblur="if(!this.value)this.type='text'">
+
+  <input type="text" id="endTime" placeholder="End Date & Time"
+         onfocus="(this.type='datetime-local')" 
+         onblur="if(!this.value)this.type='text'">
+
+  <button onclick="addEvent()">Create Event</button>
+</div>
+
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) location = "login.html";
+
+    // 🔄 Load events
+    async function loadEvents() {
+      try {
+        const res = await fetch("/api/events/mine", {
+          headers: { Authorization: "Bearer " + token }
+        });
+        if (!res.ok) throw new Error("Failed to fetch events");
+
+        const data = await res.json();
+        const list = document.getElementById("events");
+        list.innerHTML = "";
+
+        if (data.length === 0) {
+          list.innerHTML = "<li>No events found. Add one!</li>";
+          return;
+        }
+
+        data.forEach(e => {
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div>
+              <strong>${e.title}</strong><br>
+              <small>${new Date(e.startTime).toLocaleString()} - ${new Date(e.endTime).toLocaleString()}</small><br>
+              <span>Status: ${e.status}</span>
+            </div>
+          `;
+
+          if (e.status === "BUSY") {
+            const btn = document.createElement("button");
+            btn.textContent = "Make Swappable";
+            btn.className = "btn-small";
+            btn.onclick = async () => {
+              await fetch("/api/events/" + e._id, {
+                method: "PATCH",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: "Bearer " + token
+                },
+                body: JSON.stringify({ status: "SWAPPABLE" })
+              });
+              loadEvents();
+            };
+            li.appendChild(btn);
+          }
+
+          list.appendChild(li);
+        });
+      } catch (err) {
+        alert("Error loading events: " + err.message);
+      }
+    }
+
+    // 🆕 Toggle Add Event Form
+    function toggleAddForm() {
+      const form = document.getElementById("addForm");
+      form.style.display = form.style.display === "block" ? "none" : "block";
+    }
+
+    // 🆕 Add event logic
+    async function addEvent() {
+      const title = document.getElementById("title").value.trim();
+      const startTime = document.getElementById("startTime").value;
+      const endTime = document.getElementById("endTime").value;
+      if (!title || !startTime || !endTime) return alert("Please fill all fields.");
+
+      try {
+        const res = await fetch("/api/events", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token
+          },
+          body: JSON.stringify({ title, startTime, endTime })
+        });
+        if (!res.ok) throw new Error("Failed to create event");
+
+        document.getElementById("title").value = "";
+        document.getElementById("startTime").value = "";
+        document.getElementById("endTime").value = "";
+        toggleAddForm();
+        loadEvents();
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    // 🚪 Logout
+    function logout() {
+      localStorage.removeItem("token");
+      location = "login.html";
+    }
+
+    // Initialize
+    loadEvents();
+  </script>
+</body>
+</html>
